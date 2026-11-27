@@ -1,0 +1,10 @@
+.tk-body{position:relative}
+.tk-sm{position:absolute;right:10px;top:54px;width:132px;height:auto;transform:rotate(-10deg);mix-blend-mode:multiply;opacity:.9;pointer-events:none;z-index:3}
+.tk-sm.s-pd{color:#cf4a0a}.tk-sm.s-ok{color:#1b7f3b}.tk-sm.s-dn{color:#2f4a9e}.tk-sm.s-cx{color:#c8202f}
+.prt{position:relative}
+.prt .tk-sm{opacity:0}.prt.stamped .tk-sm{opacity:.9}
+.stp{position:absolute;left:0;top:0;width:120px;height:150px;z-index:40;pointer-events:none;transform-origin:50% 94%;opacity:0;will-change:transform,opacity}
+.stp svg{display:block;width:100%;height:100%;overflow:visible}
+.stp.s-pd{color:#cf4a0a}.stp.s-ok{color:#1b7f3b}.stp.s-dn{color:#2f4a9e}.stp.s-cx{color:#c8202f}
+.stp-sh{position:absolute;z-index:38;pointer-events:none;width:170px;height:74px;margin:-37px 0 0 -85px;border-radius:50%;background:radial-gradient(closest-side,rgba(12,20,40,.55),rgba(12,20,40,.22) 55%,transparent);mix-blend-mode:multiply;opacity:0;transform:rotate(-10deg)}
+.stp-dent{position:absolute;z-index:37;pointer-events:none;width:160px;height:84px;margin:-42px 0 0 -80px;border-radius:50%;background:radial-gradient(closest-side,transparent 55%,rgba(40,30,10,.22) 82%,transparent);mix-blend-mode:multiply;opacity:0;transform:rotate(-10deg)}
