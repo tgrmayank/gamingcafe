@@ -72,6 +72,14 @@ const navRef = React.createRef()
 export default function App() {
   useEffect(() => {
     loadConsent()
+    if (Platform.OS === 'web' && typeof document !== 'undefined') {
+      // mobile browsers: 100% height can hide the bottom tab bar behind the browser toolbar
+      const st = document.createElement('style')
+      st.textContent =
+        'html,body{height:100%;margin:0;background:#eef6ff}#root{height:100vh;height:100dvh;display:flex}'
+      document.head.appendChild(st)
+      return () => st.remove()
+    }
   }, [])
 
   return (

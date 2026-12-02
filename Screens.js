@@ -128,6 +128,7 @@ export function Games({ navigation }) {
 const BK = 'hg_bookings'
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+const SLOT_H = [10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21]
 const SLOTS = ['10:00 AM', '11:00 AM', '12:00 PM', '1:00 PM', '2:00 PM', '3:00 PM', '4:00 PM', '5:00 PM', '6:00 PM', '7:00 PM', '8:00 PM', '9:00 PM']
 
 function nextDays(n) {
@@ -140,10 +141,10 @@ function nextDays(n) {
   return out
 }
 
-function Chip({ on, onPress, children, style }) {
+function Chip({ on, onPress, children, style, disabled }) {
   return (
-    <Pressable onPress={onPress} style={[s.chip, on && s.chipOn, style]}>
-      <Text style={[s.chipT, on && { color: '#fff' }]}>{children}</Text>
+    <Pressable onPress={disabled ? undefined : onPress} disabled={disabled} style={[s.chip, on && s.chipOn, disabled && s.chipOff, style]}>
+      <Text style={[s.chipT, on && { color: '#fff' }, disabled && s.chipTOff]}>{children}</Text>
     </Pressable>
   )
 }
@@ -155,7 +156,9 @@ export function Bookings({ route }) {
   const [slot, setSlot] = useState(null)
   const [list, setList] = useState([])
   const [msg, setMsg] = useState(null)
-  const picked = route?.params?.game
+  const params = route?.params
+  const nowH = new Date().getHours()
+  const isPastSlot = (dayIdx, i) => dayIdx === 0 && SLOT_H[i] <= nowH
 
   useEffect(() => {
     AsyncStorage.getItem(BK)
@@ -166,8 +169,26 @@ export function Bookings({ route }) {
   }, [])
 
   useEffect(() => {
-    if (picked) setGame(picked)
-  }, [picked])
+    if (params && params.game) {
+      setGame(params.game)
+      setMsg(null)
+    }
+  }, [params])
+
+  const pickGame = (name) => {
+    setGame(name)
+    setMsg(null)
+  }
+  const pickDay = (i) => {
+    setDay(i)
+    setMsg(null)
+    // drop the chosen time if it is already over on the newly selected day
+    setSlot((cur) => (cur && isPastSlot(i, SLOTS.indexOf(cur)) ? null : cur))
+  }
+  const pickSlot = (t) => {
+    setSlot(t)
+    setMsg(null)
+  }
 
   const save = async (next) => {
     setList(next)
@@ -179,6 +200,10 @@ export function Bookings({ route }) {
   const confirm = () => {
     if (!slot) return setMsg({ ok: false, t: 'Please pick a time slot.' })
     const d = days[day]
+    if (isPastSlot(day, SLOTS.indexOf(slot))) {
+      setSlot(null)
+      return setMsg({ ok: false, t: 'That time has already passed. Pick another slot.' })
+    }
     if (list.some((b) => b.game === game && b.date === d.key && b.slot === slot)) return setMsg({ ok: false, t: 'You already booked this slot.' })
     save([{ id: String(Date.now()), game, date: d.key, label: `${d.top}, ${d.num} ${d.mon}`, slot }, ...list])
     setSlot(null)
@@ -190,13 +215,13 @@ export function Bookings({ route }) {
       <Title>Book a Slot</Title>
       <Text style={s.label}>Game</Text>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
-        {GAMES.map((g) => <Chip key={g.name} on={game === g.name} onPress={() => setGame(g.name)}>{g.name}</Chip>)}
+        {GAMES.map((g) => <Chip key={g.name} on={game === g.name} onPress={() => pickGame(g.name)}>{g.name}</Chip>)}
       </ScrollView>
 
       <Text style={s.label}>Date</Text>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
         {days.map((d, i) => (
-          <Pressable key={d.key} onPress={() => setDay(i)} style={[s.day, day === i && s.chipOn]}>
+          <Pressable key={d.key} onPress={() => pickDay(i)} style={[s.day, day === i && s.chipOn]}>
             <Text style={[s.dayTop, day === i && { color: '#cfeeff' }]}>{d.top}</Text>
             <Text style={[s.dayNum, day === i && { color: '#fff' }]}>{d.num}</Text>
             <Text style={[s.dayTop, day === i && { color: '#cfeeff' }]}>{d.mon}</Text>
@@ -206,11 +231,11 @@ export function Bookings({ route }) {
 
       <Text style={s.label}>Time</Text>
       <View style={s.slots}>
-        {SLOTS.map((t) => <Chip key={t} on={slot === t} onPress={() => setSlot(t)}>{t}</Chip>)}
+        {SLOTS.map((t, i) => <Chip key={t} on={slot === t} disabled={isPastSlot(day, i)} onPress={() => pickSlot(t)}>{t}</Chip>)}
       </View>
 
       <Pressable style={s.confirm} onPress={confirm}>
-        <Text style={s.ctaT}>Confirm Booking</Text>
+        <Text style={s.confirmT}>Confirm Booking</Text>
       </Pressable>
       {msg ? <Text style={[s.msg, { color: msg.ok ? '#0f9d58' : '#d93025' }]}>{msg.t}</Text> : null}
 
@@ -267,6 +292,7 @@ export function Profile({ navigation }) {
   const [name, setName] = useState('')
   const [phone, setPhone] = useState('')
   const [saved, setSaved] = useState(false)
+  const [err, setErr] = useState('')
 
   useEffect(() => {
     AsyncStorage.getItem(PF)
@@ -281,8 +307,15 @@ export function Profile({ navigation }) {
   }, [])
 
   const save = async () => {
+    const n = name.trim()
+    const ph = phone.replace(/\D/g, '')
+    if (!n) return setErr('Please enter your name.')
+    if (ph && ph.length !== 10) return setErr('Enter a valid 10-digit mobile number.')
+    setErr('')
+    setName(n)
+    setPhone(ph)
     try {
-      await AsyncStorage.setItem(PF, JSON.stringify({ name, phone }))
+      await AsyncStorage.setItem(PF, JSON.stringify({ name: n, phone: ph }))
     } catch (e) {}
     setSaved(true)
     setTimeout(() => setSaved(false), 1600)
@@ -293,11 +326,12 @@ export function Profile({ navigation }) {
       <Title>Profile</Title>
       <View style={s.card}>
         <Text style={s.label}>Name</Text>
-        <TextInput style={s.input} value={name} onChangeText={setName} placeholder="Your name" placeholderTextColor={C.muted} />
+        <TextInput style={s.input} value={name} onChangeText={(v) => { setName(v); setErr('') }} placeholder="Your name" placeholderTextColor={C.muted} />
         <Text style={s.label}>Phone</Text>
-        <TextInput style={s.input} value={phone} onChangeText={setPhone} placeholder="Phone number" placeholderTextColor={C.muted} keyboardType="phone-pad" />
+        <TextInput style={s.input} value={phone} onChangeText={setPhone} placeholder="Phone number" placeholderTextColor={C.muted} keyboardType="phone-pad" maxLength={14} />
+        {err ? <Text style={[s.msg, { color: '#d93025', textAlign: 'left' }]}>{err}</Text> : null}
         <Pressable style={[s.confirm, { marginTop: 14 }]} onPress={save}>
-          <Text style={s.ctaT}>{saved ? 'Saved ✓' : 'Save'}</Text>
+          <Text style={s.confirmT}>{saved ? 'Saved ✓' : 'Save'}</Text>
         </Pressable>
       </View>
       <View style={[s.card, { marginTop: 12 }]}>
@@ -366,6 +400,9 @@ const s = StyleSheet.create({
   dayNum: { fontSize: 18, fontWeight: '800', color: C.ink },
   slots: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   confirm: { marginTop: 20, backgroundColor: C.p, paddingVertical: 14, borderRadius: 16, alignItems: 'center' },
+  confirmT: { fontWeight: '800', fontSize: 15, color: '#fff' },
+  chipOff: { opacity: 0.4 },
+  chipTOff: { textDecorationLine: 'line-through', color: C.muted },
   msg: { marginTop: 10, fontWeight: '700', fontSize: 13, textAlign: 'center' },
   empty: { color: C.muted, fontSize: 13 },
   ticket: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, marginBottom: 10, backgroundColor: C.card, borderRadius: 16, ...shadow },
