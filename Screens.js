@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react'
-import { Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
+import { Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { Ionicons } from '@expo/vector-icons'
 import AsyncStorage from '@react-native-async-storage/async-storage'
@@ -29,6 +29,10 @@ function SectionHead({ title, action, onPress }) {
 
 export function Home({ navigation }) {
   const go = (name) => navigation.navigate(name)
+  const { width } = useWindowDimensions()
+  const small = Math.min(width, 480) < 380
+  const h1Size = small ? { fontSize: 19, lineHeight: 23 } : null
+  const imgSize = small ? 112 : 132
   const quick = [
     ['PS5 / PS4', IMG.ps5, 'Games'],
     ['Console Games', IMG.console, 'Games'],
@@ -47,17 +51,17 @@ export function Home({ navigation }) {
       </View>
 
       <View style={s.hero}>
-        <View style={{ flex: 1.2, zIndex: 2 }}>
+        <View style={s.heroTxt}>
           <Text style={s.tag}>Welcome to Heritage</Text>
           <Text style={s.on}>Game On!</Text>
-          <Text style={s.h1}>THE ULTIMATE</Text>
-          <Text style={[s.h1, { color: C.cyan }]}>GAMING ZONE</Text>
+          <Text style={[s.h1, h1Size]}>THE ULTIMATE</Text>
+          <Text style={[s.h1, h1Size, { color: C.cyan }]}>GAMING ZONE</Text>
           <Text style={s.sub}>Games • Fun • Friends</Text>
           <Pressable style={s.cta} onPress={() => go('Bookings')}>
             <Text style={s.ctaT}>Book Your Slot →</Text>
           </Pressable>
         </View>
-        <Image source={IMG.ps5} style={s.heroImg} resizeMode="contain" />
+        <Image source={IMG.ps5} style={[s.heroImg, { width: imgSize, height: imgSize }]} resizeMode="contain" />
       </View>
 
       <View style={s.quick}>
@@ -328,7 +332,8 @@ const s = StyleSheet.create({
   sub: { marginTop: 8, fontSize: 12, color: '#dbe8ff' },
   cta: { alignSelf: 'flex-start', marginTop: 14, backgroundColor: '#fff', paddingHorizontal: 16, paddingVertical: 10, borderRadius: 14 },
   ctaT: { fontWeight: '800', fontSize: 13, color: C.p },
-  heroImg: { flex: 1, height: 130 },
+  heroTxt: { flex: 1, minWidth: 0, zIndex: 2 },
+  heroImg: { flexShrink: 0, marginRight: -6 },
   quick: { flexDirection: 'row', marginTop: 14, backgroundColor: C.card, borderRadius: 20, paddingVertical: 12, ...shadow },
   q: { flex: 1, alignItems: 'center', gap: 6 },
   qImg: { width: 44, height: 44 },
