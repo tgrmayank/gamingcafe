@@ -1,20 +1,22 @@
 # Heritage Gaming Cafe (React Native / Expo)
 
-One codebase for Android, iOS and Web. No folders, no HTML files.
+Pura app React Native me hai (Android, iOS aur Web). Koi HTML file nahi.
 
 ## Run
     npm install
-    npx expo install --fix      (aligns package versions with Expo)
-    npx expo start --web        (browser)
-    npx expo start              (scan QR with Expo Go on your phone)
-
-## GitHub
-    git init && git add . && git commit -m "init"
-    git remote add origin <repo-url> && git push -u origin main
+    npx expo install --fix
+    npx expo start --web -c      (browser)
+    npx expo start               (phone par Expo Go se QR scan)
 
 ## Vercel
-Import the GitHub repo on vercel.com and click Deploy.
-`vercel.json` already has the build command (`expo export -p web`), output folder and the rewrite that makes the custom 404 work.
+GitHub par push karo, Vercel me import karo, Deploy dabao.
+`vercel.json` me build command (`npx expo export -p web`) aur output folder (`dist`) pehle se set hai.
 
 ## Android APK
     npx eas build -p android --profile preview
+
+## Files
+- App.js      navigation (tabs + stack) aur cookie banner
+- Screens.js  Home, Games, Bookings, Offers, Notifications, Profile
+- Cookie.js   cookie banner, cookie policy, 404 page
+- theme.js    colors, shadow, images, games list
