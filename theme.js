@@ -7,6 +7,10 @@ export const C = {
   ink: '#0b1f4d',
   muted: '#5b6b8c',
   line: '#dbe8fb',
+  ok: '#16a34a',
+  bad: '#d93025',
+  gold: '#b45309',
+  goldBg: '#fff4dc',
 }
 
 export const shadow = {
@@ -37,3 +41,13 @@ export const GAMES = [
   { name: 'UNO', sub: 'Card Fun', img: require('./game-uno.webp') },
   { name: 'Ludo', sub: 'Play Together', img: require('./game-ludo.webp') },
 ]
+
+// images for games / tables (keys used in data.js)
+export const GIMG = {
+  pool: require('./game-pool.webp'),
+  tt: require('./game-table-tennis.webp'),
+  carrom: require('./game-carrom.webp'),
+  chess: require('./game-chess.webp'),
+  uno: require('./game-uno.webp'),
+  ludo: require('./game-ludo.webp'),
+}
