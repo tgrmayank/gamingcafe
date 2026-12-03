@@ -8,7 +8,10 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs'
 import { Ionicons } from '@expo/vector-icons'
 
 import { C } from './theme'
-import { Home, Games, Bookings, Offers, Notifications, Profile } from './Screens'
+import { AppProvider } from './store'
+import { Home, Games, GameDetail, Offers, OfferDetail, Notifications } from './Screens'
+import { Bookings, TicketScreen, RaiseTicket, MyTickets, Profile, Login, EditProfile, Legal } from './Account'
+import { BookFlow } from './Booking'
 import { CookieBanner, CookiePolicy, NotFound, loadConsent } from './Cookie'
 
 const Stack = createNativeStackNavigator()
@@ -52,15 +55,10 @@ const linking = {
   config: {
     screens: {
       Tabs: {
-        screens: {
-          Home: '',
-          Games: 'games',
-          Bookings: 'bookings',
-          Offers: 'offers',
-          Profile: 'profile',
-        },
+        screens: { Home: '', Games: 'games', Bookings: 'bookings', Offers: 'offers', Profile: 'profile' },
       },
       Notifications: 'notifications',
+      Legal: 'legal/:k',
       CookiePolicy: 'cookie-policy',
       NotFound: '*',
     },
@@ -75,8 +73,7 @@ export default function App() {
     if (Platform.OS === 'web' && typeof document !== 'undefined') {
       // mobile browsers: 100% height can hide the bottom tab bar behind the browser toolbar
       const st = document.createElement('style')
-      st.textContent =
-        'html,body{height:100%;margin:0;background:#eef6ff}#root{height:100vh;height:100dvh;display:flex}'
+      st.textContent = 'html,body{height:100%;margin:0;background:#eef6ff}#root{height:100vh;height:100dvh;display:flex}'
       document.head.appendChild(st)
       return () => st.remove()
     }
@@ -84,25 +81,33 @@ export default function App() {
 
   return (
     <SafeAreaProvider>
-      <StatusBar style="dark" />
-      <View style={{ flex: 1, backgroundColor: C.bg }}>
-        <NavigationContainer ref={navRef} linking={Platform.OS === 'web' ? linking : undefined}>
-          <Stack.Navigator
-            screenOptions={{
-              headerTintColor: C.ink,
-              headerStyle: { backgroundColor: '#fff' },
-              headerTitleStyle: { fontWeight: '800' },
-              contentStyle: { backgroundColor: C.bg },
-            }}
-          >
-            <Stack.Screen name="Tabs" component={Tabs} options={{ headerShown: false }} />
-            <Stack.Screen name="Notifications" component={Notifications} options={{ title: 'Notifications' }} />
-            <Stack.Screen name="CookiePolicy" component={CookiePolicy} options={{ title: 'Cookie Policy' }} />
-            <Stack.Screen name="NotFound" component={NotFound} options={{ headerShown: false }} />
-          </Stack.Navigator>
-        </NavigationContainer>
-        <CookieBanner onPolicy={() => navRef.current?.navigate('CookiePolicy')} />
-      </View>
+      <AppProvider>
+        <StatusBar style="dark" />
+        <View style={{ flex: 1, backgroundColor: C.bg }}>
+          <NavigationContainer ref={navRef} linking={Platform.OS === 'web' ? linking : undefined}>
+            <Stack.Navigator screenOptions={{ headerShown: false, contentStyle: { backgroundColor: C.bg } }}>
+              <Stack.Screen name="Tabs" component={Tabs} />
+              <Stack.Screen name="GameDetail" component={GameDetail} />
+              <Stack.Screen name="Book" component={BookFlow} options={{ gestureEnabled: false }} />
+              <Stack.Screen name="Ticket" component={TicketScreen} />
+              <Stack.Screen name="RaiseTicket" component={RaiseTicket} />
+              <Stack.Screen name="MyTickets" component={MyTickets} />
+              <Stack.Screen name="OfferDetail" component={OfferDetail} />
+              <Stack.Screen name="Notifications" component={Notifications} />
+              <Stack.Screen name="Legal" component={Legal} />
+              <Stack.Screen name="Login" component={Login} options={{ presentation: 'modal' }} />
+              <Stack.Screen name="EditProfile" component={EditProfile} />
+              <Stack.Screen
+                name="CookiePolicy"
+                component={CookiePolicy}
+                options={{ headerShown: true, title: 'Cookie Policy', headerTintColor: C.ink, headerStyle: { backgroundColor: '#fff' }, headerTitleStyle: { fontWeight: '800' } }}
+              />
+              <Stack.Screen name="NotFound" component={NotFound} />
+            </Stack.Navigator>
+          </NavigationContainer>
+          <CookieBanner onPolicy={() => navRef.current && navRef.current.navigate('CookiePolicy')} />
+        </View>
+      </AppProvider>
     </SafeAreaProvider>
   )
 }
